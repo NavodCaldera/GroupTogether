@@ -53,7 +53,7 @@ async function started() {
     },
   });
   const buyer = await makeBuyer();
-  await startBasket(buyer.id, v.id, 5);
+  await startBasket(buyer.id, v.id, 4);
   const attempt = await db.paymentAttempt.findFirstOrThrow({ where: { buyerId: buyer.id } });
   return { buyer, attempt };
 }
