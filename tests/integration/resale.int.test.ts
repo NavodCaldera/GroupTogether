@@ -19,7 +19,7 @@ afterAll(() => db.$disconnect());
 const HOME = { lat: 6.9271, lng: 79.8612 };
 const FAR = { lat: 6.8747, lng: 79.8605 }; // about 6 km south
 
-/** A full Budget basket of 5 at LKR 1000 per family; the seller and four others paid. */
+/** A full Budget basket of 4 at LKR 1000 per family; the seller and three others paid. */
 async function fullBasket(status: "FULL" | "OPEN" = "FULL") {
   const company = await db.company.create({ data: { slug: "co", name: "Co" } });
   const pack = await db.standardPack.create({
@@ -46,7 +46,7 @@ async function fullBasket(status: "FULL" | "OPEN" = "FULL") {
   const g = await db.packGroup.create({
     data: {
       versionId: v.id,
-      size: 5,
+      size: 4,
       price: "1000.00",
       createdById: seller.id,
       ...HOME,
@@ -96,7 +96,7 @@ describe("purchase history", () => {
       company.id,
       pack.id,
       "2000.00",
-      { discount5: "0", discount10: "0", discount15: "0" },
+      { discount4: "0", discount8: "0", discount12: "0", discount16: "0" },
       [{ name: "Something new", size: "1 kg", qty: 3, retailPrice: "", photo: null, file: null }],
     );
     const p = (await purchase(seller.id, g.id))!;
@@ -263,8 +263,7 @@ describe("reservations", () => {
     const { g, seller, crackers } = await fullBasket();
     const buyer = await makeBuyer(HOME);
     const { id } = await createListing(seller.id, listing(g.id, crackers.id, { qty: 2 }));
-    const free = async () =>
-      (await browseListings(buyer)).find((l) => l.id === id)?.available ?? 0;
+    const free = async () => (await browseListings(buyer)).find((l) => l.id === id)?.available ?? 0;
 
     const r1 = await reserve(buyer.id, id, 2);
     expect(await free()).toBe(0);

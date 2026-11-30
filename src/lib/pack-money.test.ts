@@ -23,24 +23,32 @@ describe("pack money (DEC-030)", () => {
 });
 
 describe("basket sizes", () => {
-  const v = { pricePerFamily: "2450.00", discount5: "5", discount10: "10", discount15: "12.5" };
+  const v = {
+    pricePerFamily: "2450.00",
+    discount4: "5",
+    discount8: "10",
+    discount12: "12.5",
+    discount16: "15",
+  };
 
   it("takes each size's discount off the full price, to the cent", () => {
-    expect(sizePrice(v, 5).toFixed(2)).toBe("2327.50");
-    expect(sizePrice(v, 10).toFixed(2)).toBe("2205.00");
-    expect(sizePrice(v, 15).toFixed(2)).toBe("2143.75");
-    expect(sizePrice({ ...v, pricePerFamily: "99.99", discount5: "3.33" }, 5).toFixed(2)).toBe(
+    expect(sizePrice(v, 4).toFixed(2)).toBe("2327.50");
+    expect(sizePrice(v, 8).toFixed(2)).toBe("2205.00");
+    expect(sizePrice(v, 12).toFixed(2)).toBe("2143.75");
+    expect(sizePrice(v, 16).toFixed(2)).toBe("2082.50");
+    expect(sizePrice({ ...v, pricePerFamily: "99.99", discount4: "3.33" }, 4).toFixed(2)).toBe(
       "96.66",
     );
   });
 
-  it("lists 5, 10 and 15 families and nothing else", () => {
+  it("lists 4, 8, 12 and 16 families and nothing else", () => {
     expect(sizeTable(v).map((r) => [r.size, r.pct.toString(), r.price.toFixed(2)])).toEqual([
-      [5, "5", "2327.50"],
-      [10, "10", "2205.00"],
-      [15, "12.5", "2143.75"],
+      [4, "5", "2327.50"],
+      [8, "10", "2205.00"],
+      [12, "12.5", "2143.75"],
+      [16, "15", "2082.50"],
     ]);
-    expect([4, 5, 8, 10, 15, 20].filter(isBasketSize)).toEqual([5, 10, 15]);
+    expect([4, 5, 8, 10, 12, 15, 16, 20].filter(isBasketSize)).toEqual([4, 8, 12, 16]);
   });
 });
 

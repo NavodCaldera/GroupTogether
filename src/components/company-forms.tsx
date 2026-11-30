@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { BASKET_SIZES, type BasketSize } from "@/lib/pack-money";
 import { type CompanyState, imageAction, packAction } from "@/server/company-actions";
 import { Alert, Button, Input, Select } from "./ui";
 
@@ -49,7 +50,7 @@ export function PackEditor({
 }: {
   packId: string;
   price: string;
-  discounts: { discount5: string; discount10: string; discount15: string };
+  discounts: Record<`discount${BasketSize}`, string>;
   items: Item[];
 }) {
   const [state, action, pending] = useActionState(packAction, {} as CompanyState);
@@ -71,7 +72,7 @@ export function PackEditor({
       </label>
       <fieldset className="flex flex-wrap gap-3">
         <legend className="mb-1 text-sm font-bold">Discount by basket size (%)</legend>
-        {([5, 10, 15] as const).map((n) => (
+        {BASKET_SIZES.map((n) => (
           <label key={n} className="flex flex-col gap-1 text-sm">
             {n} families
             <Input

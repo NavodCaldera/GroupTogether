@@ -57,9 +57,10 @@ export async function packAction(_p: CompanyState, fd: FormData): Promise<Compan
         str(fd, "packId"),
         str(fd, "price"),
         {
-          discount5: str(fd, "discount5"),
-          discount10: str(fd, "discount10"),
-          discount15: str(fd, "discount15"),
+          discount4: str(fd, "discount4"),
+          discount8: str(fd, "discount8"),
+          discount12: str(fd, "discount12"),
+          discount16: str(fd, "discount16"),
         },
         items,
       ),

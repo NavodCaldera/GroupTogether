@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/server/db";
+import type { BasketSize } from "@/lib/pack-money";
 import { getBasket, openBaskets } from "@/server/packs";
 import { confirmPackSpot, joinBasket, releasePackSpot, startBasket } from "@/server/packs-join";
 import { sweepPackGroups } from "@/server/packs-sweep";
@@ -17,9 +18,9 @@ const HOME = { lat: 6.9, lng: 79.86 };
 let n = 0;
 
 /** The basket size tests start each version's baskets at. */
-const sizeOf = new Map<string, 5 | 10 | 15>();
+const sizeOf = new Map<string, BasketSize>();
 
-async function pack(groupSize: 5 | 10 | 15 = 5, price = "150.00") {
+async function pack(groupSize: BasketSize = 4, price = "150.00") {
   n++;
   const company = await db.company.create({
     data: { slug: `co-${n}`, name: `Co ${n}` },
@@ -77,7 +78,7 @@ describe("family-pack baskets (DEC-030)", () => {
     const v = await pack();
     const owner = await buyerAt();
     const viewer = await buyerAt(100);
-    await startBasket(owner.id, v.id, 5);
+    await startBasket(owner.id, v.id, 4);
     const g = await group(v.id);
     expect(g.status).toBe("PENDING");
     expect(await openBaskets(viewer)).toEqual([]);
@@ -85,21 +86,21 @@ describe("family-pack baskets (DEC-030)", () => {
     await pay(owner.id);
     expect((await group(v.id)).status).toBe("OPEN");
     expect(await openBaskets(viewer)).toEqual([
-      expect.objectContaining({ id: g.id, joined: 1, size: 5 }),
+      expect.objectContaining({ id: g.id, joined: 1, size: 4 }),
     ]);
   });
 
   it("drops the basket when the owner's payment fails", async () => {
     const v = await pack();
     const owner = await buyerAt();
-    await startBasket(owner.id, v.id, 5);
+    await startBasket(owner.id, v.id, 4);
     const a = await attemptOf(owner.id);
     await db.$transaction((tx) => releasePackSpot(tx, a.id));
     expect(await db.packGroup.count()).toBe(0);
   });
 
   it("lists only baskets within 1 km, contacts first then closest", async () => {
-    const v = await pack(10);
+    const v = await pack(8);
     const near = await openBasket(v.id);
     const viewer = await buyerAt(400);
     // A second basket by a contact, farther away but still within 1 km.
@@ -131,7 +132,7 @@ describe("family-pack baskets (DEC-030)", () => {
     const v = await pack();
     const b = await makeBuyer();
     await db.user.update({ where: { id: b.id }, data: { lat: null, lng: null } });
-    await expect(startBasket(b.id, v.id, 5)).rejects.toThrow(/address/);
+    await expect(startBasket(b.id, v.id, 4)).rejects.toThrow(/address/);
   });
 
   it("frees a held spot when its payment fails", async () => {
@@ -145,30 +146,30 @@ describe("family-pack baskets (DEC-030)", () => {
   });
 
   it("gives the last spot to exactly one of two buyers", async () => {
-    const v = await pack(5);
-    const { groupId } = await openBasket(v.id, 3);
+    const v = await pack(4);
+    const { groupId } = await openBasket(v.id, 2);
     const [x, y] = [await buyerAt(50), await buyerAt(60)];
     const r = await Promise.allSettled([joinBasket(x.id, groupId), joinBasket(y.id, groupId)]);
     expect(r.filter((s) => s.status === "fulfilled")).toHaveLength(1);
-    expect((await group(v.id)).joined).toBe(5);
+    expect((await group(v.id)).joined).toBe(4);
   });
 
   it("fills on the last payment and places the order with the company", async () => {
-    const v = await pack(5, "150.00");
-    const { groupId } = await openBasket(v.id, 4);
+    const v = await pack(4, "150.00");
+    const { groupId } = await openBasket(v.id, 3);
     const g = await db.packGroup.findUniqueOrThrow({
       where: { id: groupId },
       include: { delivery: true },
     });
     expect(g.status).toBe("FULL");
-    // (150 − 15 commission) × 5 families
-    expect(g.delivery).toMatchObject({ families: 5, status: "ORDERED" });
-    expect(g.delivery?.amountDue.toFixed(2)).toBe("675.00");
+    // (150 − 15 commission) × 4 families
+    expect(g.delivery).toMatchObject({ families: 4, status: "ORDERED" });
+    expect(g.delivery?.amountDue.toFixed(2)).toBe("540.00");
     await expect(joinBasket((await buyerAt(5)).id, groupId)).rejects.toThrow(/no longer/);
   });
 
   it("extends an unfilled basket twice, then closes it and refunds paid spots as tokens", async () => {
-    const v = await pack(5, "150.00");
+    const v = await pack(4, "150.00");
     const { owner, groupId } = await openBasket(v.id, 1);
     const later = (days: number) => new Date(Date.now() + days * 86_400_000);
     await sweepPackGroups(later(31));
@@ -200,16 +201,16 @@ describe("family-pack baskets (DEC-030)", () => {
 
 describe("basket sizes", () => {
   it("charges the chosen size's discounted price and fixes it on the basket", async () => {
-    const v = await pack(5, "1000.00");
+    const v = await pack(4, "1000.00");
     await db.packVersion.update({
       where: { id: v.id },
-      data: { discount5: "5", discount10: "10", discount15: "15" },
+      data: { discount4: "5", discount8: "10", discount12: "15", discount16: "20" },
     });
     const owner = await buyerAt();
-    await startBasket(owner.id, v.id, 10);
+    await startBasket(owner.id, v.id, 8);
     const g = await group(v.id);
-    expect([g.size, g.price.toFixed(2)]).toEqual([10, "900.00"]);
+    expect([g.size, g.price.toFixed(2)]).toEqual([8, "900.00"]);
     expect((await attemptOf(owner.id)).amount.toFixed(2)).toBe("900.00");
-    await expect(startBasket(owner.id, v.id, 7)).rejects.toThrow("5, 10 or 15");
+    await expect(startBasket(owner.id, v.id, 7)).rejects.toThrow("4, 8, 12 or 16");
   });
 });

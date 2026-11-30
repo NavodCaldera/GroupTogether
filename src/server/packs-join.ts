@@ -93,9 +93,9 @@ export async function joinBasket(userId: string, groupId: string) {
   return checkout(u, pay);
 }
 
-/** Pay to start a basket of 5, 10 or 15 families for a pack; the payer becomes its owner. */
+/** Pay to start a basket of 4, 8, 12 or 16 families for a pack; the payer becomes its owner. */
 export async function startBasket(userId: string, versionId: string, size: number) {
-  if (!isBasketSize(size)) throw new AppError("Choose 5, 10 or 15 families.");
+  if (!isBasketSize(size)) throw new AppError("Choose 4, 8, 12 or 16 families.");
   const u = await buyer(userId);
   const pay = await db.$transaction(async (tx) => {
     const v = await tx.packVersion.findUnique({
@@ -103,9 +103,10 @@ export async function startBasket(userId: string, versionId: string, size: numbe
       select: {
         publishedAt: true,
         pricePerFamily: true,
-        discount5: true,
-        discount10: true,
-        discount15: true,
+        discount4: true,
+        discount8: true,
+        discount12: true,
+        discount16: true,
         pack: { select: { active: true, durationDays: true } },
       },
     });
