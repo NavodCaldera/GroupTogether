@@ -55,9 +55,10 @@ export async function getCompany(slug: string) {
           ...latest,
           select: {
             pricePerFamily: true,
-            discount5: true,
-            discount10: true,
-            discount15: true,
+            discount4: true,
+            discount8: true,
+            discount12: true,
+            discount16: true,
             householdSize: true,
           },
         },
@@ -91,9 +92,10 @@ export async function getPack(slug: string) {
         select: {
           id: true,
           pricePerFamily: true,
-          discount5: true,
-          discount10: true,
-          discount15: true,
+          discount4: true,
+          discount8: true,
+          discount12: true,
+          discount16: true,
           householdSize: true,
           items: {
             orderBy: { sortOrder: "asc" },

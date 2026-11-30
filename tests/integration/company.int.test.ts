@@ -29,7 +29,7 @@ async function company() {
   return { id: co.id, packId: pack.id };
 }
 
-const OFF = { discount5: "5", discount10: "10", discount15: "12.5" };
+const OFF = { discount4: "5", discount8: "10", discount12: "12.5", discount16: "15" };
 
 const NO_PHOTO = { retailPrice: "", photo: null, file: null };
 
@@ -48,9 +48,10 @@ describe("company dashboard", () => {
       select: {
         version: true,
         pricePerFamily: true,
-        discount5: true,
-        discount10: true,
-        discount15: true,
+        discount4: true,
+        discount8: true,
+        discount12: true,
+        discount16: true,
         householdSize: true,
         commissionPct: true,
         items: true,
@@ -62,7 +63,7 @@ describe("company dashboard", () => {
     expect([
       v2.version,
       v2.pricePerFamily.toFixed(2),
-      v2.discount15.toFixed(2),
+      v2.discount12.toFixed(2),
       v2.householdSize,
       v2.commissionPct.toFixed(2),
     ]).toEqual([2, "1250.50", "12.50", 4, "10.00"]);
@@ -86,7 +87,7 @@ describe("company dashboard", () => {
       "1 to 30 items",
     );
     await expect(
-      publishPackVersion(a.id, a.packId, "100", { ...OFF, discount15: "95" }, item),
+      publishPackVersion(a.id, a.packId, "100", { ...OFF, discount12: "95" }, item),
     ).rejects.toThrow("0 to 90%");
     expect(await db.packVersion.count({ where: { packId: { in: [a.packId, b.packId] } } })).toBe(2);
   });

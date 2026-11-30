@@ -19,13 +19,13 @@ test("a buyer finds a basket near them, pays and is in", async ({ page }) => {
   await expect(baskets.first()).toContainText("Contact");
 
   await baskets.nth(1).click();
-  await expect(page.getByTestId("basket-progress")).toHaveText("3 of 10 families");
+  await expect(page.getByTestId("basket-progress")).toHaveText("3 of 8 families");
   await page.getByRole("button", { name: /^Join · pay/ }).click();
   await expect(page).toHaveURL(/\/demo-pay\//);
   await page.getByRole("button", { name: "Pay", exact: true }).click();
 
   await expect(page).toHaveURL(/\/baskets\/[^/]+$/);
-  await expect(page.getByTestId("basket-progress")).toHaveText("4 of 10 families");
+  await expect(page.getByTestId("basket-progress")).toHaveText("4 of 8 families");
   await expect(page.getByText("You are in")).toBeVisible();
 
   await page.goto("/baskets?company=hemas");

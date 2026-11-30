@@ -3,6 +3,12 @@
 Decisions that shape GroupBasket today. Earlier decisions (`DEC-001` to `DEC-029`) belong to the
 old models and are kept with them at the `any-product-pivot-2026-11-23` tag.
 
+## DEC-032: Baskets of 4, 8, 12 or 16 families (2026-11-30)
+
+The owner replaced the basket sizes 5, 10 and 15 with 4, 8, 12 and 16: multiples of 4 are easier to
+pack, and Robin Dunbar's research puts the closest inner circles at about 5 and 15 people. Each size
+has its own discount % per pack version. Baskets started earlier keep their size.
+
 ## DEC-031: At-cost resale (2026-11-24)
 
 Buyers may resell unopened, shelf-stable units from their own paid spot in a full basket, at what
@@ -43,4 +49,4 @@ The plan documents live in [specs/007-family-packs](../specs/007-family-packs/sp
 | How and when companies are paid | Payout timing and method. |
 | Notifications | When a basket fills, extends or closes. |
 | Spending tokens | Tokens can't be spent yet. |
-| Mobile app | Expo through `/api/v1`, to be recorded as DEC-032. |
+| Mobile app | Expo through `/api/v1`, to be recorded as a decision. |

@@ -3,6 +3,14 @@
 Newest first. The history of the earlier models (clothing, agents, any-product deals) is in this
 file at the `any-product-pivot-2026-11-23` tag.
 
+## 2026-11-30: Baskets of 4, 8, 12 or 16 families (DEC-032)
+
+The owner replaced the 5, 10 and 15 family sizes, for easier packing and following Robin Dunbar's research on inner circles.
+
+- **Sizes:** the family starting a basket picks 4, 8, 12 or 16 families. Each size has a discount % that the company sets for each pack version.
+- **Discounts:** the old 5, 10 and 15 discounts carry over to 4, 8 and 12; 16 starts at 12's (migration `20261130120000_basket_sizes_4_8_12_16`). Baskets started before keep their size.
+- **Seed:** 16-family discounts are 12% (Budget) and 18% (Premium); the demo baskets are 8 and 4 families.
+
 ## 2026-11-24: Reselling grouped by seller
 
 The owner asked for one card per seller with a dropdown of all their items.

@@ -20,10 +20,10 @@ const CHILLED = new Set([
   "Vanilla ice cream",
   "Whole chicken",
 ]);
-// Discount % for baskets of 5, 10 and 15 families.
+// Discount % for baskets of 4, 8, 12 and 16 families.
 const DISCOUNTS = {
-  budget: { discount5: "5.00", discount10: "8.00", discount15: "10.00" },
-  premium: { discount5: "6.00", discount10: "10.00", discount15: "15.00" },
+  budget: { discount4: "5.00", discount8: "8.00", discount12: "10.00", discount16: "12.00" },
+  premium: { discount4: "6.00", discount8: "10.00", discount12: "15.00", discount16: "18.00" },
 };
 type Company = { slug: string; name: string; logo?: string; budget: Pack; premium: Pack };
 
@@ -668,12 +668,12 @@ async function main() {
   }
   await basket(
     "hemas-premium",
-    10,
+    8,
     DEMO_BUYERS.sachini,
     [DEMO_BUYERS.ravindu, DEMO_BUYERS.ayesha],
     7,
   );
-  await basket("hemas-budget", 5, DEMO_BUYERS.nimali, [], 12);
+  await basket("hemas-budget", 4, DEMO_BUYERS.nimali, [], 12);
   // Nimali is in Dilan's contacts, so her basket is listed first for him.
   await db.userContact.create({
     data: { userId: users.get(DEMO_BUYERS.dilan)!.id, phone: "0771000004" },
@@ -682,9 +682,9 @@ async function main() {
   // A CBL basket that filled and was ordered; Sachini resells some of her share.
   const cbl = await basket(
     "cbl-budget",
-    5,
+    4,
     DEMO_BUYERS.sachini,
-    [DEMO_BUYERS.dilan, DEMO_BUYERS.nimali, DEMO_BUYERS.ravindu, DEMO_BUYERS.ayesha],
+    [DEMO_BUYERS.dilan, DEMO_BUYERS.nimali, DEMO_BUYERS.ravindu],
     0,
     "FULL",
   );
@@ -692,7 +692,7 @@ async function main() {
     where: { versionId: versions.get("cbl-budget")!.id },
     orderBy: { sortOrder: "asc" },
   });
-  const costs = itemCosts(sizePrice(versions.get("cbl-budget")!, 5), cblItems)!;
+  const costs = itemCosts(sizePrice(versions.get("cbl-budget")!, 4), cblItems)!;
   const sachini = users.get(DEMO_BUYERS.sachini)!;
   const tharindu = users.get(DEMO_BUYERS.tharindu)!;
   const share = cbl.members.find((m) => m.userId === sachini.id)!;

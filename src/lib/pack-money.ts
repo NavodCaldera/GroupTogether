@@ -12,17 +12,24 @@ export function packAmountDue(price: Money, pct: Money, families: number): D {
   return roundMoney(new D(price.toString()).minus(packCommission(price, pct)).times(families));
 }
 
-/** A basket is 5, 10 or 15 families; the owner picks one when starting it. */
-export const BASKET_SIZES = [5, 10, 15] as const;
+/** A basket is 4, 8, 12 or 16 families; the owner picks one when starting it. */
+export const BASKET_SIZES = [4, 8, 12, 16] as const;
 export type BasketSize = (typeof BASKET_SIZES)[number];
 export const isBasketSize = (n: number): n is BasketSize =>
   (BASKET_SIZES as readonly number[]).includes(n);
 
-type Discounts = { pricePerFamily: Money; discount5: Money; discount10: Money; discount15: Money };
+type Discounts = {
+  pricePerFamily: Money;
+  discount4: Money;
+  discount8: Money;
+  discount12: Money;
+  discount16: Money;
+};
+const discount = (v: Discounts, size: BasketSize) => v[`discount${size}`];
 
 /** Price per family in a basket of `size`: the full price less that size's discount, to the cent. */
 export function sizePrice(v: Discounts, size: BasketSize): D {
-  const pct = { 5: v.discount5, 10: v.discount10, 15: v.discount15 }[size];
+  const pct = discount(v, size);
   return roundMoney(
     new D(v.pricePerFamily.toString()).times(new D(100).minus(pct.toString())).div(100),
   );
@@ -32,7 +39,7 @@ export function sizePrice(v: Discounts, size: BasketSize): D {
 export function sizeTable(v: Discounts) {
   return BASKET_SIZES.map((size) => ({
     size,
-    pct: new D({ 5: v.discount5, 10: v.discount10, 15: v.discount15 }[size].toString()),
+    pct: new D(discount(v, size).toString()),
     price: sizePrice(v, size),
   }));
 }

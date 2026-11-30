@@ -64,9 +64,10 @@ export default async function CompanyDashboard() {
                   packId={p.id}
                   price={v.pricePerFamily.toFixed(2)}
                   discounts={{
-                    discount5: v.discount5.toString(),
-                    discount10: v.discount10.toString(),
-                    discount15: v.discount15.toString(),
+                    discount4: v.discount4.toString(),
+                    discount8: v.discount8.toString(),
+                    discount12: v.discount12.toString(),
+                    discount16: v.discount16.toString(),
                   }}
                   items={v.items.map((i) => ({
                     ...i,

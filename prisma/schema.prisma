@@ -105,11 +105,12 @@ model PackVersion {
   pack           StandardPack @relation(fields: [packId], references: [id], onDelete: Restrict)
   version        Int
   publishedAt    DateTime?
-  /// Full price for one family; a basket of 5, 10 or 15 families takes that size's discount %
+  /// Full price for one family; a basket of 4, 8, 12 or 16 families takes that size's discount %
   pricePerFamily Decimal      @db.Decimal(14, 2)
-  discount5      Decimal      @default(0) @db.Decimal(5, 2)
-  discount10     Decimal      @default(0) @db.Decimal(5, 2)
-  discount15     Decimal      @default(0) @db.Decimal(5, 2)
+  discount4      Decimal      @default(0) @db.Decimal(5, 2)
+  discount8     Decimal      @default(0) @db.Decimal(5, 2)
+  discount12     Decimal      @default(0) @db.Decimal(5, 2)
+  discount16     Decimal      @default(0) @db.Decimal(5, 2)
   householdSize  Int?
   commissionPct  Decimal      @default(0) @db.Decimal(5, 2)
   items          PackItem[]
@@ -156,7 +157,7 @@ model PackGroup {
   address     String
   city        String?
   status      PackGroupStatus @default(PENDING)
-  /// Families in this basket (5, 10 or 15), chosen by the owner; it never changes
+  /// Families in this basket (4, 8, 12 or 16), chosen by the owner; it never changes
   size        Int
   /// Price per family after the size's discount, fixed when the basket starts
   price       Decimal         @db.Decimal(14, 2)

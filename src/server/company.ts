@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { D } from "@/lib/decimal";
+import type { BasketSize } from "@/lib/pack-money";
 import { requireUser } from "./auth/session";
 import { db } from "./db";
 import { AppError } from "./errors";
@@ -79,8 +80,8 @@ export type ItemInput = {
   file: FormDataEntryValue | null;
 };
 const MONEY = /^\d{1,7}(\.\d{1,2})?$/;
-/** Discount % for baskets of 5, 10 and 15 families. */
-export type DiscountInput = { discount5: string; discount10: string; discount15: string };
+/** Discount % for baskets of 4, 8, 12 and 16 families. */
+export type DiscountInput = Record<`discount${BasketSize}`, string>;
 
 /** Publishes a new version with new items, price and discounts; baskets already started keep theirs. */
 export async function publishPackVersion(
@@ -181,9 +182,10 @@ export function companyDashboard(companyId: string) {
             select: {
               version: true,
               pricePerFamily: true,
-              discount5: true,
-              discount10: true,
-              discount15: true,
+              discount4: true,
+              discount8: true,
+              discount12: true,
+              discount16: true,
               items: {
                 orderBy: { sortOrder: "asc" },
                 select: {
